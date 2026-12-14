@@ -66,3 +66,17 @@ def test_threshold_default():
 
 def test_threshold_custom():
     assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
+
+# AI-assisted (ChatGPT): distinguish false positives from false negatives.
+def test_counts_example():
+    actual = [1, 0, 1, 1, 0, 0, 1, 0]
+    predicted = [1, 0, 0, 1, 1, 0, 0, 0]
+    assert ml_utils.confusion_counts(actual, predicted) == (3, 1, 2, 2)
+
+
+@pytest.mark.parametrize("actual, predicted, expected", [
+    (0, 1, (0, 1, 0, 0)),
+    (1, 0, (0, 0, 1, 0)),
+])
+def test_counts_errors(actual, predicted, expected):
+    assert ml_utils.confusion_counts([actual], [predicted]) == expected
