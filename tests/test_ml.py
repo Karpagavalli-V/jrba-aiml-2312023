@@ -95,3 +95,13 @@ def test_precision_example():
 ])
 def test_precision_zero_denominators(actual, predicted):
     assert ml_utils.precision_recall(actual, predicted) == (0.0, 0.0)
+
+# AI-assisted (ChatGPT): calculate F1 with the harmonic mean.
+@pytest.mark.parametrize("precision, recall, expected", [
+    (1.0, 0.5, 0.667),
+    (0.667, 0.5, 0.572),
+    (0, 0, 0.0),
+    (0, 1, 0.0),
+])
+def test_f1_harmonic_mean(precision, recall, expected):
+    assert ml_utils.f1(precision, recall) == expected
