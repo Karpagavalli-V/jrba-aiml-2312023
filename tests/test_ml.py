@@ -80,3 +80,18 @@ def test_counts_example():
 ])
 def test_counts_errors(actual, predicted, expected):
     assert ml_utils.confusion_counts([actual], [predicted]) == expected
+
+# AI-assisted (ChatGPT): guard precision and recall denominators independently.
+def test_precision_example():
+    actual = [1, 0, 1, 1, 0, 0, 1, 0]
+    predicted = [1, 0, 0, 1, 1, 0, 0, 0]
+    assert ml_utils.precision_recall(actual, predicted) == (0.667, 0.5)
+
+
+@pytest.mark.parametrize("actual, predicted", [
+    ([1, 1, 0], [0, 0, 0]),
+    ([0, 0], [1, 0]),
+    ([0], [0]),
+])
+def test_precision_zero_denominators(actual, predicted):
+    assert ml_utils.precision_recall(actual, predicted) == (0.0, 0.0)
