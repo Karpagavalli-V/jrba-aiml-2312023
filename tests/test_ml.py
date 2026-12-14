@@ -41,3 +41,20 @@ def test_labels_normalize():
 def test_labels_invalid(label):
     with pytest.raises(KeyError):
         ml_utils.encode_labels([label])
+
+# AI-assisted (ChatGPT): fit the scaler on stratified training rows only.
+def test_scale_train_only():
+    X = [[float(i), float(i * i)] for i in range(40)]
+    a, b, c, d, scaler = ml_utils.split_and_scale(X, [0] * 28 + [1] * 12)
+    assert (len(a), len(b), sum(c), sum(d)) == (30, 10, 9, 3)
+    assert a.mean(axis=0).round(6).tolist() == [0, 0]
+    assert scaler.n_samples_seen_ == 30
+
+
+def test_scale_custom_split():
+    X = [[i] for i in range(20)]
+    y = [0, 1] * 10
+    train_x, test_x, _, labels, scaler = ml_utils.split_and_scale(X, y, 0.2, 7)
+    assert len(train_x) == 16 and sum(labels) == 2
+    assert scaler.n_samples_seen_ == 16
+    assert len(test_x) == 4
