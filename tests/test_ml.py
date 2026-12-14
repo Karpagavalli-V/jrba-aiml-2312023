@@ -31,3 +31,13 @@ def test_baseline_model(customers):
 
 
 # ---- my own tests below ----
+
+# AI-assisted (ChatGPT): normalize case and whitespace before label lookup.
+def test_labels_normalize():
+    assert ml_utils.encode_labels(["Yes", " no ", "YES", "No"]) == [1, 0, 1, 0]
+
+
+@pytest.mark.parametrize("label", ["maybe", " "])
+def test_labels_invalid(label):
+    with pytest.raises(KeyError):
+        ml_utils.encode_labels([label])
