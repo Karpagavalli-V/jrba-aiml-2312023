@@ -58,3 +58,11 @@ def test_scale_custom_split():
     assert len(train_x) == 16 and sum(labels) == 2
     assert scaler.n_samples_seen_ == 16
     assert len(test_x) == 4
+
+# AI-assisted (ChatGPT): include probabilities equal to the threshold.
+def test_threshold_default():
+    assert ml_utils.apply_threshold([0.2, 0.5, 0.71]) == [0, 1, 1]
+
+
+def test_threshold_custom():
+    assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
