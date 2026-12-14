@@ -1,0 +1,10 @@
+# ML helper regression tests
+
+| # | Function | What goes wrong | Cause in the code | Fix | How I found it |
+|---|---|---|---|---|---|
+| 1 | `encode_labels` | Valid labels raise a lookup error. | Raw strings go straight into the lowercase label dictionary. | Strip surrounding whitespace and lowercase each label before lookup. | The mixed-case test raised `KeyError: 'Yes'`. After the change it returned `[1, 0, 1, 0]`. Unknown labels still raise `KeyError`. |
+| 2 | `split_and_scale` | Test rows influence training statistics. | The scaler fits all rows before splitting. | Split first and fit on training features alone. Use that scaler for both sets. | The 40-row test gave training means of `[-0.031764, -0.024123]`. Both rounded to zero after the fix. A second test caught 20 fitted rows where only 16 belonged to training. |
+| 3 | `apply_threshold` | A probability exactly at the cutoff is classified as zero. | Strict greater-than excludes equality. | Use `>=`. | The starter test returned `[0]` for 0.5. The custom 0.3 cutoff gave `[0, 0]` before the change and `[1, 0]` after it. |
+| 4 | `confusion_counts` | False positives and false negatives are swapped. | The false-positive branch checks for a missed positive. | Count actual 0 and predicted 1 as a false positive. Preserve TN, FP, FN, TP order. | The eight-row example returned `(3, 2, 1, 2)`. Single-error tests isolated both reversed counts. The corrected tuple is `(3, 1, 2, 2)`. |
+| 5 | `precision_recall` | Missing positive predictions or actual positives can crash evaluation. | Both divisions assume a nonzero denominator. | Guard each division independently and return 0.0 for an undefined ratio. | Three boundary cases raised `ZeroDivisionError`. All three now return `(0.0, 0.0)`, and the ordinary case still returns `(0.667, 0.5)`. |
+| 6 | `f1` | Unequal precision and recall produce an inflated score. | The function takes the arithmetic mean. | Use twice the product divided by the sum and keep the zero-sum guard. | The test with precision 1 and recall 0.5 returned 0.75 instead of 0.667. The second example changed from 0.584 to 0.572. |
